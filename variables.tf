@@ -41,6 +41,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.maps_accounts : (
+        can(regex("^[A-Za-z0-9]{1}[A-Za-z0-9._-]{1,}$", v.name))
+      )
+    ])
+    error_message = "First character must be alphanumeric. Subsequent character(s) must be any combination of alphanumeric, underscore (_), period (.), or hyphen (-)."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maps_accounts : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -65,6 +73,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.maps_accounts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maps_accounts : (
+        contains(["G2", "S1", "S0"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: G2, S1, S0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maps_accounts : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.maps_accounts : (
         v.data_store == null || alltrue([for item in v.data_store : (length(item.unique_name) > 0)])
       )
     ])
@@ -78,6 +110,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
